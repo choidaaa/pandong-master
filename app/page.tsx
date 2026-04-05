@@ -1,168 +1,105 @@
 'use client'
 import Link from 'next/link'
-import { ChevronRight, Coffee, AlertTriangle, Clock } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { motion } from 'framer-motion'
+import { Flag, Zap } from 'lucide-react'
 
-const MOCK_MISSIONS = [
-  {
-    id: '1',
-    emoji: '🥗',
-    title: '다이어트 미션',
-    description: '목표: 이번 주 2kg 감량하기. 모두가 지켜보고 있어요!',
-    status: 'active' as const,
-    penalty: '실패 시 스타벅스 커피 쏘기',
-    penaltyLevel: 'high',
-    progress: 65,
-    endsIn: 'D-5',
-    myRank: 2,
-    emojiColor: 'bg-green-50',
-  },
-  {
-    id: '2',
-    emoji: '🍱',
-    title: '점심 룰렛',
-    description: '오늘의 점심 당번은 누구? 내가 아니길!',
-    status: 'waiting' as const,
-    penalty: '채팅에서 가위바위보',
-    penaltyLevel: 'low',
-    progress: 0,
-    avatars: ['SJ', 'MC', '+2'],
-    emojiColor: 'bg-orange-50',
-  },
-  {
-    id: '3',
-    emoji: '🧳',
-    title: '여행 짐꾼',
-    description: '다음 여행 미션. 이긴 사람은 편하게 쉬세요!',
-    status: 'active' as const,
-    penalty: '오늘 가장 많이 걸은 사람이 승리!',
-    penaltyLevel: 'high',
-    progress: 82,
-    endsIn: '8시간 후 종료',
-    myRank: 1,
-    emojiColor: 'bg-blue-50',
-  },
+const ARENA_FEED = [
+  { init: '👤', name: 'CyberHunter', action: 'Diet Mission', result: '에 성공했습니다!', pts: '+1,200', color: '#00F2FF', live: true },
+  { init: '👤', name: 'NeonGhost', action: '점심 룰렛에 참여했습니다.', result: '', pts: '', color: '#BF5AF2', live: false },
+  { init: '👤', name: 'VoidWalker', action: 'Daily Streak 7일을 달성했습니다.', result: '', pts: '', color: '#32D74B', live: false },
 ]
-
-const FEED = [
-  { id: 1, initials: 'SJ', name: 'Sarah Jenkins', action: "'심야 독서' 미션을 시작했습니다.", time: '2시간 전', color: 'bg-blue-100 text-blue-600' },
-  { id: 2, initials: 'MC', name: 'Mike Chen', action: "'아침 요가' 미션에서 실패했습니다. 아쉽네요!", time: '1시간 전', color: 'bg-green-100 text-green-700' },
-]
-
-const statusLabel: Record<string, { text: string; cls: string }> = {
-  active:  { text: '진행 중', cls: 'badge-green' },
-  waiting: { text: '대기 중', cls: 'badge-gray' },
-  completed: { text: '완료', cls: 'badge-gray' },
-  failed:  { text: '실패',   cls: 'badge-red' },
-}
 
 export default function HomePage() {
   return (
-    <div className="px-4 pt-3 pb-6">
-      {/* Top bar */}
-      <header className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-full bg-primary-mid flex items-center justify-center text-primary font-bold text-sm">PM</div>
-          <span className="text-lg font-bold">판돈마스터</span>
+    <div className="px-4 pt-4 pb-2">
+      {/* Header */}
+      <header className="flex items-center justify-between mb-5">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm"
+            style={{ background: 'linear-gradient(135deg,#00F2FF,#BF5AF2)', color: '#0B0E14', boxShadow: '0 0 16px rgba(0,242,255,.4)' }}>PM</div>
+          <div>
+            <p className="font-black text-base tracking-wider" style={{ color: '#F0F4FF' }}>POTMASTER</p>
+            <p className="text-[9px] font-black tracking-[.2em]" style={{ color: '#4A4F62' }}>NEON OPS</p>
+          </div>
         </div>
-        <div className="w-9 h-9 rounded-full bg-primary-light flex items-center justify-center">
-          <AlertTriangle size={18} className="text-primary" />
+        <div className="w-9 h-9 rounded-full flex items-center justify-center"
+          style={{ background: 'rgba(255,255,255,.05)', border: '1px solid #2A2D3A' }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8890A4" strokeWidth={1.8}><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
         </div>
       </header>
 
-      {/* Hero banner */}
-      <div className="bg-primary rounded-3xl p-5 mb-5 text-white">
-        <p className="text-[22px] font-extrabold leading-tight mb-1.5">오늘의 미션은 무<br/>엇인가요?</p>
-        <p className="text-sm opacity-85 mb-4">친구들과 새로운 미션을 시작하고<br/>벌칙을 정해보세요!</p>
-        <Link href="/create"
-          className="inline-flex items-center gap-2 bg-white text-primary rounded-2xl px-4 py-2.5 text-sm font-bold">
-          🚀 새 미션 시작하기
-        </Link>
-      </div>
-
-      {/* Active missions */}
-      <div className="flex items-center gap-2 mb-3">
-        <span className="badge badge-green">진행 중</span>
-        <span className="text-[17px] font-bold">진행 중인 미션</span>
-        <div className="flex-1" />
-        <Link href="/profile/history" className="text-sm text-primary flex items-center gap-0.5">
-          전체보기 <ChevronRight size={14} />
-        </Link>
-      </div>
-
-      <div className="space-y-3 mb-6">
-        {MOCK_MISSIONS.map(m => (
-          <Link key={m.id} href={`/mission/${m.id}`} className="card block mb-0">
-            <div className="flex items-center justify-between mb-2">
-              <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center text-xl', m.emojiColor)}>
-                {m.emoji}
-              </div>
-              <span className={cn('badge', statusLabel[m.status].cls)}>{statusLabel[m.status].text}</span>
-            </div>
-            <p className="font-bold text-base mb-1">{m.title}</p>
-            <p className="text-xs text-gray-500 mb-3">{m.description}</p>
-
-            <div className="bg-blue-50 rounded-xl px-3 py-2 flex items-center gap-2 mb-3">
-              <Coffee size={14} className="text-blue-600 shrink-0" />
-              <span className="text-xs text-blue-700 font-medium flex-1">{m.penalty}</span>
-              {m.penaltyLevel === 'high' && (
-                <span className="badge badge-orange">높은 벌칙</span>
-              )}
-            </div>
-
-            {m.progress > 0 && (
-              <>
-                <div className="flex justify-between text-xs text-gray-400 mb-1">
-                  <span>진행도</span>
-                  <div className="flex items-center gap-2">
-                    {m.myRank && <span className="font-bold text-primary">나의 순위 #{m.myRank}</span>}
-                    <span className="font-bold text-primary">{m.progress}%</span>
-                  </div>
-                </div>
-                <div className="progress-track">
-                  <div className="progress-fill" style={{ width: `${m.progress}%` }} />
-                </div>
-              </>
-            )}
-
-            {m.status === 'waiting' && m.avatars && (
-              <div className="flex items-center gap-1 mt-2">
-                {m.avatars.map((a, i) => (
-                  <div key={i} className="w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center text-[10px] font-semibold text-gray-500 -ml-1.5 first:ml-0 border-2 border-white">
-                    {a}
-                  </div>
-                ))}
-                <button className="btn-primary mt-2 py-2.5 text-sm rounded-xl">참여하기</button>
-              </div>
-            )}
-
-            {m.endsIn && (
-              <div className="flex items-center gap-1 mt-2 text-xs text-gray-400">
-                <Clock size={12} />
-                <span>{m.endsIn}</span>
-              </div>
-            )}
-          </Link>
-        ))}
-      </div>
-
-      {/* Feed */}
-      <p className="section-title">최근 피드</p>
-      <div className="space-y-1">
-        {FEED.map(f => (
-          <div key={f.id} className="flex items-start gap-3 py-2.5">
-            <div className={cn('w-9 h-9 rounded-full flex items-center justify-center text-xs font-semibold shrink-0', f.color)}>
-              {f.initials}
-            </div>
-            <div>
-              <p className="text-sm text-gray-800">
-                <span className="font-bold">{f.name}</span>님이{' '}
-                <span className="text-primary">{f.action.split("'")[0]}'</span>
-                {f.action.includes("'") && <><span className="text-primary">{f.action.split("'")[1]}'</span>{f.action.split("'")[2]}</>}
-              </p>
-              <p className="text-xs text-gray-400 mt-0.5">{f.time}</p>
-            </div>
+      {/* Hero */}
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .3 }}
+        className="rounded-3xl p-5 mb-5 relative overflow-hidden grid-bg"
+        style={{ background: 'rgba(10,14,22,.9)', border: '1px solid rgba(0,242,255,.15)' }}>
+        <div className="relative">
+          <div className="flex items-center gap-2 mb-3">
+            <Flag size={12} style={{ color: '#00F2FF' }} />
+            <span className="text-[10px] font-black tracking-[.2em]" style={{ color: '#00F2FF' }}>CURRENT OPERATIONAL STATUS</span>
           </div>
+          <p className="text-[26px] font-black leading-tight mb-1" style={{ color: '#F0F4FF' }}>도전하시겠습니까?</p>
+          <p className="text-[22px] font-black italic leading-tight mb-4"
+            style={{ color: '#00F2FF', textShadow: '0 0 24px rgba(0,242,255,.6)' }}>CHALLENGE<br />ACCEPTED?</p>
+        </div>
+      </motion.div>
+
+      {/* Mission 1 – Active */}
+      <Link href="/mission/1" className="card-glow block active:scale-[.98] transition-transform mb-4">
+        <div className="flex items-center justify-between mb-3">
+          <p className="text-lg font-black">다이어트 미션</p>
+          <span className="badge-green flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#32D74B] animate-pulse" />
+            진행 중 ACTIVE
+          </span>
+        </div>
+        <p className="text-xs mb-3" style={{ color: '#4A4F62' }}>Diet Protocol: Phase 2</p>
+        <div className="flex justify-between items-baseline mb-2">
+          <span className="slabel mb-0" style={{ color: '#00F2FF' }}>PROGRESS</span>
+          <span className="text-2xl font-black">68%</span>
+        </div>
+        <div className="pt mb-2"><div className="pf" style={{ width: '68%' }} /></div>
+        <div className="flex justify-between text-[11px]" style={{ color: '#4A4F62' }}>
+          <span>DAY 12 OF 30</span><span>4.2KG / 6.0KG</span>
+        </div>
+      </Link>
+
+      {/* Mission 2 – Pending */}
+      <div className="card mb-5">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl flex-shrink-0"
+            style={{ background: 'rgba(191,90,242,.1)', border: '1px solid rgba(191,90,242,.3)' }}>🎲</div>
+          <div className="flex-1">
+            <p className="font-black text-base">점심 룰렛</p>
+            <p className="text-xs" style={{ color: '#4A4F62' }}>Mission Stake: 5,000 POT</p>
+          </div>
+          <span className="badge-muted">대기 중 PENDING</span>
+        </div>
+        <button className="btn-purple py-3 text-sm">참여하기 JOIN NOW <Zap size={14} className="inline" /></button>
+      </div>
+
+      {/* Arena Updates */}
+      <p className="slabel">ARENA UPDATES</p>
+      <div className="space-y-2">
+        {ARENA_FEED.map((f, i) => (
+          <motion.div key={i} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * .08 }}
+            className="flex items-center gap-3 px-3 py-2.5 rounded-xl"
+            style={{ background: 'rgba(26,29,38,.6)', border: '1px solid #2A2D3A' }}>
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-lg flex-shrink-0 relative"
+              style={{ background: `${f.color}12`, border: `1px solid ${f.color}30` }}>
+              {f.init}
+              {f.live && <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#32D74B] border-2 border-[#0B0E14]" />}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-bold">
+                <span style={{ color: f.color }}>{f.name}</span>님이{' '}
+                {f.action && <span style={{ color: '#BF5AF2' }}>{f.action}</span>}{f.result}
+              </p>
+              <p className="text-[10px] tracking-wider mt-0.5" style={{ color: '#4A4F62' }}>
+                {i === 0 ? '2 MINUTES AGO' : i === 1 ? '15 MINUTES AGO' : '1 HOUR AGO'}
+              </p>
+            </div>
+            {f.pts && <span className="font-black text-sm flex-shrink-0" style={{ color: '#32D74B' }}>{f.pts}</span>}
+          </motion.div>
         ))}
       </div>
     </div>

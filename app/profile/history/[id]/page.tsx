@@ -1,95 +1,110 @@
 'use client'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, Star } from 'lucide-react'
-import { openKakaoGift, openKakaoPay } from '@/lib/utils'
+import { ArrowLeft, Share2, Download } from 'lucide-react'
+import { openKakaoGift } from '@/lib/utils'
 
-export default function ResultPage({ params }: { params: { id: string } }) {
+export default function ResultPage() {
   const router = useRouter()
-
   return (
     <div className="flex flex-col min-h-dvh">
-      <header className="bg-white border-b border-gray-100 px-4 py-3 flex items-center gap-3 sticky top-0 z-10">
-        <button onClick={() => router.back()}>
-          <ArrowLeft size={22} className="text-gray-800" />
-        </button>
-        <p className="font-bold text-base">미션 결과</p>
+      <header className="flex items-center gap-3 px-4 py-3 sticky top-0 z-10"
+        style={{ background: 'rgba(11,14,20,.97)', borderBottom: '1px solid #2A2D3A', backdropFilter: 'blur(20px)' }}>
+        <button onClick={() => router.back()}><ArrowLeft size={22} style={{ color: '#8890A4' }} /></button>
+        <div>
+          <p className="font-black text-sm" style={{ color: '#00F2FF' }}>NEON OPS</p>
+          <p className="text-[10px] font-black tracking-widest" style={{ color: '#4A4F62' }}>MISSION COMPLETE</p>
+        </div>
+        <div className="ml-auto w-8 h-8 rounded-full flex items-center justify-center"
+          style={{ background: 'rgba(255,255,255,.05)', border: '1px solid #2A2D3A' }}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8890A4" strokeWidth={1.8}><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>
+        </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto px-4 pt-4 pb-8">
-        {/* Title */}
+      <div className="flex-1 overflow-y-auto px-4 pt-5 pb-6">
+        {/* Victory title */}
         <div className="text-center mb-6">
-          <p className="text-3xl font-extrabold">미션 성공! 🏆</p>
-          <p className="text-sm text-gray-400 mt-2">이번 주 저축 챌린지가 마무리되었습니다.</p>
+          <p className="slabel" style={{ color: '#8890A4' }}>MISSION ACCOMPLISHED</p>
+          <h1 className="text-[32px] font-black italic leading-tight"
+            style={{ background: 'linear-gradient(135deg,#00F2FF,#BF5AF2)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
+            MISSION<br />VICTORY
+          </h1>
         </div>
 
-        {/* Winner card */}
-        <div className="card p-5 mb-3">
-          <div className="text-center mb-4">
-            <span className="badge badge-green">승자</span>
+        {/* Winner */}
+        <div className="card text-center mb-4"
+          style={{ background: 'linear-gradient(180deg,rgba(30,20,50,.9),rgba(18,21,30,.9))', border: '1px solid rgba(191,90,242,.3)', boxShadow: '0 0 30px rgba(191,90,242,.12)' }}>
+          <div className="relative inline-block mb-4">
+            <div className="w-[90px] h-[90px] rounded-2xl mx-auto flex items-center justify-center text-5xl"
+              style={{ background: 'linear-gradient(135deg,rgba(191,90,242,.2),rgba(0,242,255,.1))', boxShadow: '0 0 0 2px #BF5AF2, 0 0 40px rgba(191,90,242,.3)' }}>🥷</div>
+            <span className="absolute -top-1 -right-1 text-[9px] font-black px-2 py-0.5 rounded-full"
+              style={{ background: '#32D74B', color: '#0B0E14' }}>WINNER</span>
+            <span className="absolute -top-1 -left-1 text-[8px] font-black px-1.5 py-0.5 rounded-md"
+              style={{ background: 'rgba(255,255,255,.08)', border: '1px solid #2A2D3A', color: '#8890A4' }}>MVP ARCHITECT</span>
           </div>
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-green-100 border-2 border-green-500 flex items-center justify-center text-2xl font-extrabold text-green-700 shrink-0">
-              JL
-            </div>
-            <div>
-              <p className="text-xl font-extrabold">Ji-eun Lee</p>
-              <p className="text-sm text-gray-500 flex items-center gap-1 mt-1">
-                <Star size={13} className="text-primary fill-primary" />
-                미션 100% 달성
-              </p>
-            </div>
+          <p className="text-xl font-black tracking-wider mb-1">KIM NEON</p>
+          <p className="text-xs mb-4" style={{ color: '#8890A4' }}>최종 승리: 89% 달성률</p>
+          <div className="flex justify-center gap-3">
+            {[['🎯','ACE'],['⚡','SPEED'],['🏅','SOCIAL']].map(([icon, label]) => (
+              <div key={label} className="flex flex-col items-center gap-1 w-14 h-14 rounded-2xl justify-center"
+                style={{ background: 'rgba(255,255,255,.05)', border: '1px solid #2A2D3A' }}>
+                <span style={{ fontSize: 20 }}>{icon}</span>
+                <span className="text-[9px] font-black tracking-wider" style={{ color: '#4A4F62' }}>{label}</span>
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* Badge banner */}
-        <div className="bg-primary rounded-3xl p-6 text-center mb-4">
-          <div className="text-5xl mb-3">🏆</div>
-          <p className="text-lg font-extrabold text-white">새로운 배지</p>
-          <p className="text-sm text-white/80 mt-1">꾸준한 저축왕</p>
-        </div>
-
-        {/* Penalty section */}
+        {/* Debrief header */}
         <div className="flex items-center justify-between mb-3">
-          <p className="text-base font-bold">결과 발표</p>
-          <span className="text-sm text-red-500 font-semibold">벌칙 총액: 15,000원</span>
+          <p className="text-sm font-black tracking-wider" style={{ color: '#BF5AF2' }}>MISSION DEBRIEF</p>
+          <p className="text-[10px] font-bold" style={{ color: '#4A4F62' }}>CODE: X-092-B</p>
         </div>
 
-        <div className="card flex items-center gap-3 mb-5">
-          <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center text-sm font-bold text-gray-500 shrink-0">
-            MK
+        {/* Penalty */}
+        <div className="card-red mb-4">
+          <p className="text-[9px] font-black tracking-[.15em] mb-2" style={{ color: '#FF3B30' }}>ELIMINATED / PENALTY</p>
+          <p className="text-base font-black mb-3">벌칙자 선정</p>
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0"
+              style={{ background: 'rgba(255,255,255,.05)', border: '1px solid #2A2D3A' }}>👤</div>
+            <div className="flex-1">
+              <p className="font-black text-sm">LEE VECTOR</p>
+              <p className="text-xs font-bold" style={{ color: '#FF3B30' }}>MISSION FAILED: 42%</p>
+            </div>
           </div>
-          <div className="flex-1">
-            <p className="font-bold text-sm">Min-su Kim</p>
-            <p className="text-xs text-gray-400">'데일리 커피 로그' 미인증</p>
-          </div>
-          <div className="text-right">
-            <p className="text-[11px] text-red-500 font-bold">지불할 벌칙</p>
-            <p className="text-sm font-bold">프리미엄 커피 1잔</p>
+          <div style={{ height: 1, background: 'rgba(255,59,48,.15)', margin: '12px 0' }} />
+          <div className="flex items-center justify-between">
+            <span className="text-sm" style={{ color: '#8890A4' }}>벌칙: 커피 쏘기</span>
+            <button onClick={openKakaoGift}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black cursor-pointer"
+              style={{ background: '#BF5AF2', color: '#fff', border: 'none', boxShadow: '0 0 10px rgba(191,90,242,.4)' }}>
+              ☕ 기프티콘 독촉하기
+            </button>
           </div>
         </div>
 
-        {/* Gift buttons — 법적 준수: 외부 딥링크만 사용 */}
-        <div className="bg-yellow-50 border border-yellow-200 rounded-2xl p-4 mb-3">
-          <p className="text-xs text-yellow-700 font-semibold mb-1">💡 안내</p>
-          <p className="text-xs text-yellow-600">판돈마스터는 앱 내 결제를 지원하지 않습니다. 외부 서비스를 통해 직접 선물해 주세요.</p>
+        {/* Reward + Share */}
+        <div className="grid grid-cols-2 gap-3 mb-4">
+          <div className="card-glow" style={{ marginBottom: 0 }}>
+            <p className="slabel" style={{ color: '#00F2FF' }}>REWARD POOL</p>
+            <p className="text-2xl font-black">12,500 <span className="text-sm" style={{ color: '#00F2FF' }}>OPS</span></p>
+            <p className="text-[10px] mt-1" style={{ color: '#4A4F62' }}>지갑으로 자동 전송됨</p>
+          </div>
+          <div className="card" style={{ marginBottom: 0 }}>
+            <p className="slabel">SHARE INTEL</p>
+            <div className="flex gap-2">
+              <button className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: 'rgba(255,255,255,.05)', border: '1px solid #2A2D3A' }}>
+                <Share2 size={15} style={{ color: '#8890A4' }} />
+              </button>
+              <button className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: 'rgba(255,255,255,.05)', border: '1px solid #2A2D3A' }}>
+                <Download size={15} style={{ color: '#8890A4' }} />
+              </button>
+            </div>
+          </div>
         </div>
 
-        <button onClick={openKakaoGift}
-          className="btn-primary mb-3">
-          <span className="text-lg">☕</span>
-          커피 기프티콘 보내기
-        </button>
-
-        <button onClick={() => openKakaoPay(15000)}
-          className="btn-secondary mb-3">
-          <span className="text-lg">💛</span>
-          카카오페이로 송금하기
-        </button>
-
-        <button className="btn-ghost">
-          <span className="text-lg">↗</span>
-          단체 채팅방에 공유하기
-        </button>
+        <button className="btn-neon mb-3" onClick={openKakaoGift}>선물함 확인하기</button>
+        <button className="btn-ghost" onClick={() => router.push('/')}>홈으로 돌아가기</button>
       </div>
     </div>
   )

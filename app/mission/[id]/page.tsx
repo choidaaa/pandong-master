@@ -1,150 +1,154 @@
 'use client'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, Send } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { ArrowLeft, AlertTriangle, BarChart2, Send, Camera } from 'lucide-react'
 
-const PARTICIPANTS = [
-  { rank: 1, initials: 'SJ', name: 'Sarah J.',  sub: '2시간 전 업데이트', progress: 100, color: 'bg-green-100 text-green-700', tag: 'GOAL REACHED! 🏁', tagCls: 'bg-green-100 text-green-700' },
-  { rank: 2, initials: 'MV', name: 'Marcus V.', sub: '5시간 전 업데이트', progress: 75,  color: 'bg-blue-100 text-blue-600',  tag: '0.5kg 남음',       tagCls: 'bg-blue-50 text-blue-600' },
-  { rank: 3, initials: 'ER', name: 'Elena R.',  sub: '1일 전 업데이트',   progress: 40,  color: 'bg-red-100 text-red-500',   tag: '1.5kg 남음',       tagCls: 'bg-red-50 text-red-500' },
-  { rank: 4, initials: '나', name: '나 (Kim)',  sub: '방금 업데이트',     progress: 60,  color: 'bg-primary-mid text-primary', tag: '1.0kg 남음',       tagCls: 'bg-blue-50 text-blue-600', isMe: true },
+const LB = [
+  { rank: '01', init: 'K', name: 'Kim_Cyber', val: '-3.4kg', me: false, color: '#00F2FF' },
+  { rank: '02', init: '나', name: '나 (You)',  val: '-1.2kg', me: true,  color: '#00F2FF' },
+  { rank: '03', init: 'L', name: 'Lee_Void',  val: '-0.9kg', me: false, color: '#8890A4' },
 ]
-
-const CHAT = [
-  { id: 1, initials: 'MV', name: 'Marcus V.', color: 'bg-blue-100 text-blue-600', text: '엘레나, 아까 사무실에서 도넛 먹는 거 다 봤어요! 🍩🚨', time: '오전 11:42', me: false },
-  { id: 2, initials: '나', name: '나',          color: 'bg-primary-mid text-primary', text: "들켰네요! '치팅 미닛'이었을 뿐이에요 😅", time: '오전 11:45', me: true },
-  { id: 3, initials: 'SJ', name: 'Sarah J.',  color: 'bg-green-100 text-green-700', text: '자제력 있게 먹는 게 진짜 고수!', time: '오전 11:50', me: false },
-]
-
-const MEDALS = ['🥇', '🥈', '🥉', '']
 
 export default function MissionDetailPage() {
   const router = useRouter()
-  const [weight, setWeight]   = useState('')
-  const [showModal, setShowModal] = useState(false)
-  const [msg, setMsg]         = useState('')
-  const [messages, setMessages] = useState(CHAT)
+  const [msg, setMsg] = useState('')
+  const [msgs, setMsgs] = useState([
+    { me: false, init: 'K', text: '오늘 오운완! 다들 화이팅합시다. -3kg 가즈아!', color: '#00F2FF' },
+    { me: true,  init: '나', text: '벌칙 경고 떴네요… 무서워서라도 닭가슴살 먹습니다 ㅠㅠ', color: '#00F2FF' },
+  ])
 
-  const sendMsg = () => {
+  const send = () => {
     if (!msg.trim()) return
-    setMessages(prev => [...prev, { id: Date.now(), initials: '나', name: '나', color: 'bg-primary-mid text-primary', text: msg.trim(), time: '방금', me: true }])
+    setMsgs(p => [...p, { me: true, init: '나', text: msg.trim(), color: '#00F2FF' }])
     setMsg('')
   }
 
   return (
     <div className="flex flex-col min-h-dvh">
       {/* Header */}
-      <header className="bg-white border-b border-gray-100 px-4 py-3 flex items-center gap-3 sticky top-0 z-10">
+      <header className="flex items-center gap-3 px-4 py-3 sticky top-0 z-10"
+        style={{ background: 'rgba(11,14,20,.97)', borderBottom: '1px solid #2A2D3A', backdropFilter: 'blur(20px)' }}>
         <button onClick={() => router.back()}>
-          <ArrowLeft size={22} className="text-gray-800" />
+          <ArrowLeft size={22} style={{ color: '#8890A4' }} />
         </button>
+        <div className="w-9 h-9 rounded-xl flex items-center justify-center text-base"
+          style={{ background: 'rgba(0,242,255,.1)', border: '1px solid rgba(0,242,255,.2)' }}>🤖</div>
         <div>
-          <p className="font-extrabold text-base">다이어트 챌린지: 2kg 감량</p>
+          <p className="font-black text-sm" style={{ color: '#00F2FF' }}>NEON OPS</p>
+          <p className="text-[10px] font-black tracking-wider" style={{ color: '#32D74B' }}>MISSION: ACTIVE</p>
+        </div>
+        <div className="ml-auto w-8 h-8 rounded-full flex items-center justify-center"
+          style={{ background: 'rgba(255,255,255,.05)', border: '1px solid #2A2D3A' }}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8890A4" strokeWidth={1.8}><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto px-4 pt-4 pb-6">
-        <p className="text-sm text-gray-500 mb-4">목표 달성에 집중하세요! 모든 건강한 선택이 중요합니다. 팀원들 모두 화이팅! 🥗✨</p>
-
-        {/* Penalty card */}
-        <div className="card text-center">
-          <div className="w-12 h-12 rounded-full bg-orange-50 flex items-center justify-center text-2xl mx-auto mb-2">🍰</div>
-          <p className="text-xs text-gray-400 mb-1">벌칙</p>
-          <p className="font-extrabold text-base">패배자는 커피와 케이크 쏘기</p>
-          <p className="text-xs text-gray-400 mt-1">당신이 되지 않게 조심하세요!</p>
+      <div className="flex-1 overflow-y-auto px-4 pt-4 pb-4">
+        {/* Title */}
+        <p className="slabel">ACTIVE OPERATION</p>
+        <h1 className="text-[26px] font-black mb-2">제로-중력 다이어트</h1>
+        <div className="flex gap-2 mb-5">
+          <span className="badge-green flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-[#32D74B]" />LIVE NOW</span>
+          <span className="badge-muted">DAY 12 / 30</span>
         </div>
 
-        {/* My progress */}
-        <div className="bg-primary rounded-2xl p-5 mb-4">
-          <p className="text-xs text-white/75 mb-1">나의 진행 상황</p>
-          <p className="text-3xl font-extrabold text-white mb-3">1.2kg 감량함</p>
-          <div className="bg-white/25 rounded-full h-2 mb-4 overflow-hidden">
-            <div className="h-full bg-white rounded-full" style={{ width: '60%' }} />
+        {/* Status */}
+        <div className="card-glow mb-4">
+          <div className="flex justify-between items-start mb-3">
+            <div>
+              <p className="slabel" style={{ color: '#4A4F62' }}>CURRENT STATUS</p>
+              <p className="text-[30px] font-black" style={{ color: '#00F2FF', textShadow: '0 0 20px rgba(0,242,255,.5)' }}>1.2 KG 감량함</p>
+            </div>
+            <div className="text-right">
+              <p className="slabel">TARGET</p>
+              <p className="text-lg font-black">5.0 KG</p>
+            </div>
           </div>
-          <button onClick={() => setShowModal(true)}
-            className="w-full bg-white text-primary rounded-xl py-3 text-sm font-bold">
-            나의 몸무게 업데이트
-          </button>
+          <div className="pt mb-2"><div className="pf" style={{ width: '24%' }} /></div>
+          <div className="flex justify-between text-[11px]" style={{ color: '#4A4F62' }}>
+            <span>PHASE COMPLETION: 24%</span>
+            <span style={{ color: '#00F2FF' }}>IN PROGRESS</span>
+          </div>
+        </div>
+
+        {/* Penalty Alert */}
+        <div className="card-red mb-4">
+          <div className="flex items-center gap-2 mb-2">
+            <AlertTriangle size={14} style={{ color: '#FF3B30' }} />
+            <span className="text-[10px] font-black tracking-wider" style={{ color: '#FF3B30' }}>벌칙 경고 (PENALTY ALERT)</span>
+          </div>
+          <p className="text-sm leading-relaxed" style={{ color: '#8890A4' }}>
+            다음 24시간 내에 식단 인증 실패 시{' '}
+            <span style={{ color: '#FF3B30', fontWeight: 700 }}>'한겨울 냉수마찰'</span>{' '}
+            벌칙이 확정됩니다. 시스템이 당신의 게으름을 감지했습니다.
+          </p>
         </div>
 
         {/* Leaderboard */}
         <div className="flex items-center justify-between mb-3">
-          <p className="section-title mb-0">실시간 리더보드</p>
-          <span className="badge badge-blue">4명 참여중</span>
+          <div className="flex items-center gap-2">
+            <BarChart2 size={16} style={{ color: '#BF5AF2' }} />
+            <span className="font-black text-sm">실시간 리더보드</span>
+          </div>
+          <span className="badge-muted">TOP 3 OPERATORS</span>
         </div>
-        <div className="card divide-y divide-gray-50">
-          {PARTICIPANTS.map(p => (
-            <div key={p.rank} className={cn('py-3', p.isMe && 'bg-blue-50/50 -mx-4 px-4 rounded-xl')}>
-              <div className="flex items-center gap-2.5 mb-2">
-                <span className="text-lg w-6 shrink-0">{MEDALS[p.rank - 1]}</span>
-                <div className={cn('w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shrink-0', p.color)}>{p.initials}</div>
-                <div className="flex-1">
-                  <p className={cn('text-sm font-bold', p.isMe && 'text-primary')}>{p.name}</p>
-                  <p className="text-[11px] text-gray-400">{p.sub}</p>
-                </div>
-                <span className={cn('text-xs font-bold px-2 py-1 rounded-full', p.tagCls)}>{p.tag}</span>
+        <div className="card mb-4" style={{ padding: '10px' }}>
+          {LB.map(r => (
+            <div key={r.rank} className={`flex items-center gap-3 p-3 rounded-2xl mb-1.5 ${r.me ? '' : ''}`}
+              style={r.me
+                ? { background: 'rgba(0,242,255,.06)', border: '1px solid rgba(0,242,255,.2)' }
+                : { background: 'rgba(255,255,255,.03)' }}>
+              <span className="text-xs font-black w-6" style={{ color: r.me ? '#00F2FF' : '#4A4F62' }}>{r.rank}</span>
+              <div className="w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-black"
+                style={r.me
+                  ? { background: 'rgba(0,242,255,.15)', border: '2px solid #00F2FF', boxShadow: '0 0 8px rgba(0,242,255,.3)', color: '#00F2FF' }
+                  : { background: 'rgba(255,255,255,.05)', border: '1px solid #2A2D3A', color: '#8890A4' }}>
+                {r.init}
               </div>
-              <div className="progress-track ml-8">
-                <div className="progress-fill" style={{ width: `${p.progress}%` }} />
-              </div>
+              <span className="flex-1 text-sm font-bold" style={{ color: r.me ? '#00F2FF' : '#F0F4FF' }}>{r.name}</span>
+              <span className="text-sm font-black" style={{ color: r.me ? '#00F2FF' : '#8890A4' }}>{r.val}</span>
             </div>
           ))}
         </div>
 
-        {/* Chat box */}
-        <p className="section-title mt-4">수다 박스 💬</p>
-        <div className="card">
-          <div className="space-y-3 mb-3">
-            {messages.map(m => (
-              <div key={m.id} className={cn('flex gap-2 items-end', m.me && 'flex-row-reverse')}>
+        {/* Chat */}
+        <div className="flex items-center justify-between mb-3">
+          <span className="font-black text-sm">💬 수다 박스 (COMMS)</span>
+          <div className="flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#32D74B] animate-pulse" />
+            <span className="text-[10px] font-black" style={{ color: '#32D74B' }}>LIVE CHAT</span>
+          </div>
+        </div>
+        <div className="card mb-3" style={{ padding: '12px' }}>
+          <div className="flex flex-col gap-3 mb-3">
+            {msgs.map((m, i) => (
+              <div key={i} className={`flex gap-2 items-end ${m.me ? 'flex-row-reverse' : ''}`}>
                 {!m.me && (
-                  <div className={cn('w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0', m.color)}>{m.initials}</div>
+                  <div className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-black flex-shrink-0"
+                    style={{ background: `${m.color}18`, border: `1px solid ${m.color}30`, color: m.color }}>{m.init}</div>
                 )}
-                <div className={cn('max-w-[75%]', m.me && 'items-end flex flex-col')}>
-                  {!m.me && <p className="text-[11px] font-bold mb-1">{m.name}</p>}
-                  <div className={cn(
-                    'px-3 py-2 text-sm leading-relaxed',
-                    m.me
-                      ? 'bg-primary text-white rounded-2xl rounded-br-sm'
-                      : 'bg-gray-50 text-gray-800 rounded-2xl rounded-bl-sm border border-gray-100'
-                  )}>{m.text}</div>
-                  <p className="text-[10px] text-gray-400 mt-1">{m.time}</p>
-                </div>
+                <div className={m.me ? 'chat-me' : 'chat-other'}>{m.text}</div>
               </div>
             ))}
           </div>
           <div className="flex gap-2">
             <input value={msg} onChange={e => setMsg(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && sendMsg()}
-              placeholder="자유롭게 대화해보세요..."
-              className="flex-1 border border-gray-200 rounded-full px-4 py-2 text-sm outline-none focus:border-primary" />
-            <button onClick={sendMsg} className="w-9 h-9 bg-primary rounded-full flex items-center justify-center shrink-0">
-              <Send size={15} className="text-white" />
+              onKeyDown={e => e.key === 'Enter' && send()}
+              className="neon-input flex-1" style={{ borderRadius: '99px', padding: '9px 14px' }}
+              placeholder="메시지를 입력하세요..." />
+            <button onClick={send} className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
+              style={{ background: '#00F2FF', border: 'none', boxShadow: '0 0 10px rgba(0,242,255,.4)' }}>
+              <Send size={14} style={{ color: '#0B0E14' }} />
             </button>
           </div>
         </div>
-      </div>
 
-      {/* Weight update modal */}
-      {showModal && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center" style={{ background: 'rgba(0,0,0,0.4)' }}>
-          <div className="bg-white rounded-t-3xl w-full max-w-[430px] p-6">
-            <p className="text-lg font-bold mb-4">몸무게 업데이트</p>
-            <div className="flex items-center gap-3 mb-5">
-              <input type="number" step="0.1" value={weight}
-                onChange={e => setWeight(e.target.value)}
-                placeholder="73.2"
-                className="flex-1 border-2 border-primary rounded-xl px-4 py-3 text-2xl text-center font-bold outline-none" />
-              <span className="text-lg text-gray-400">kg</span>
-            </div>
-            <div className="flex gap-3">
-              <button className="btn-ghost flex-1 py-3" onClick={() => setShowModal(false)}>취소</button>
-              <button className="btn-primary flex-[2] py-3" onClick={() => setShowModal(false)}>저장하기</button>
-            </div>
-          </div>
-        </div>
-      )}
+        {/* CTA */}
+        <button className="btn-neon">
+          <Camera size={18} />
+          오늘의 미션 인증하기
+        </button>
+      </div>
     </div>
   )
 }
